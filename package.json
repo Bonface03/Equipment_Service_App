@@ -1,0 +1,47 @@
+{
+  "name": "electron-app",
+  "version": "1.0.0",
+  "main": "main.js",
+  "description": "Utano Africa Equipment Service App - Desktop Version",
+  "author": "Bonface Garidzanayi",
+  "license": "ISC",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "electron",
+    "hospital",
+    "equipment",
+    "service",
+    "utano",
+    "desktop-app"
+  ],
+  "devDependencies": {
+    "electron": "^38.1.2",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "@sendgrid/mail": "^8.1.6",
+    "axios": "^1.12.2",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "firebase-admin": "^13.5.0",
+    "node-cron": "^4.2.1"
+  },
+  "build": {
+    "appId": "com.utano.equipmentservice",
+    "productName": "Utano Equipment Service App",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

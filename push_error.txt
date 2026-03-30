@@ -1,0 +1,8 @@
+Uploading LFS objects: 100% (3/3), 317 MB | 0 B/s, done.
+remote: error: Trace: af4690049d988d29ddba33f5876f7f5c0ae634ac067f2d3280aaa7ce8573a1f1        
+remote: error: See https://gh.io/lfs for more information.        
+remote: error: File dist/win-unpacked/resources/app.asar is 123.47 MB; this exceeds GitHub's file size limit of 100.00 MB        
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/Bonface03/Equipment_Service_App.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/Bonface03/Equipment_Service_App.git'

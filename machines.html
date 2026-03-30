@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Equipment Management</title>
+  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+
+<body>
+
+  <!-- Header with logo and text -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <p id="hospitalIdDisplay">Loading hospital... <span id="loadingSpinner"></span></p>
+
+  <div class="card large">
+    <h3>Add Equipment</h3>
+    <form id="equipmentForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="equipmentName">Equipment Name</label>
+          <input type="text" id="equipmentName" required />
+        </div>
+        <div class="form-group">
+          <label for="serialNumber">Serial Number</label>
+          <input type="text" id="serialNumber" required />
+        </div>
+        <div class="form-group">
+          <label for="lastServiceDate">Last Service Date</label>
+          <input type="date" id="lastServiceDate" required />
+        </div>
+        <div class="form-group">
+          <label for="nextServiceDate">Next Service Date</label>
+          <input type="date" id="nextServiceDate" required />
+        </div>
+      </div>
+      <button type="submit" id="addEquipmentBtn" style="margin-top: 1.5rem;">Add Equipment</button>
+      <p class="feedback" id="formFeedback"></p>
+    </form>
+  </div>
+
+  <div class="card large">
+    <h3>Equipment List</h3>
+    <div class="search-toolbar">
+      <input type="text" id="searchInput" placeholder="Search equipment..." />
+      <button id="exportBtn" class="secondary-btn">Export to CSV</button>
+    </div>
+    <table id="equipmentTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Serial Number</th>
+          <th>Last Service</th>
+          <th>Next Service</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+  <div id="toast"></div>
+
+  <script type="module" src="machine.js"></script>
+</body>
+
+</html>

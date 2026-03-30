@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Hospital Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+
+<body>
+
+  <!-- Header with logo and text -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <p id="userStatus">Checking login status...</p>
+
+  <div class="card">
+    <h3>Add Hospital</h3>
+    <div class="search-toolbar">
+      <input type="text" id="hospitalInput" placeholder="Enter hospital name" />
+      <button id="addHospitalBtn">Add Hospital</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Hospital List</h3>
+    <ul id="hospitalList"></ul>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABUZ00nHSbhp0FA4WQ_plnb3sXHfhSoZQ",
+      authDomain: "equipmentserviceapp-31e43.firebaseapp.com",
+      projectId: "equipmentserviceapp-31e43",
+      storageBucket: "equipmentserviceapp-31e43.firebasestorage.app",
+      messagingSenderId: "802816482063",
+      appId: "1:802816482063:web:54876b3f2d87d20ce4bc7a",
+      measurementId: "G-NT2XBJSTWZ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const hospitalsRef = collection(db, "hospitals");
+
+    const hospitalList = document.getElementById("hospitalList");
+    const addBtn = document.getElementById("addHospitalBtn");
+    const userStatus = document.getElementById("userStatus");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        userStatus.textContent = `Logged in as: ${user.email}`;
+        setupDashboard();
+      } else {
+        userStatus.textContent = "Not logged in. Redirecting to login...";
+        window.location.href = "index.html";
+      }
+    });
+
+    function setupDashboard() {
+      addBtn.addEventListener("click", async () => {
+        const input = document.getElementById("hospitalInput");
+        const name = input.value.trim();
+        if (!name) return;
+
+        await addDoc(hospitalsRef, {
+          name,
+          createdAt: new Date().toISOString()
+        });
+
+        input.value = "";
+      });
+
+      onSnapshot(hospitalsRef, (snapshot) => {
+        hospitalList.innerHTML = "";
+
+        const hospitals = [];
+        snapshot.forEach(doc => hospitals.push({ id: doc.id, ...doc.data() }));
+        hospitals.sort((a, b) => a.name.localeCompare(b.name));
+
+        hospitals.forEach(hospital => {
+          const li = document.createElement("li");
+
+          const icon = document.createElement("span");
+          icon.className = "hospital-icon";
+          icon.textContent = "🏥";
+
+          const link = document.createElement("a");
+          link.href = `machines.html?hospitalId=${hospital.id}`;
+          link.textContent = hospital.name;
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.className = "delete-btn";
+          deleteBtn.textContent = "Delete";
+
+          deleteBtn.onclick = () => {
+            const confirmed = confirm(`Are you sure you want to delete "${hospital.name}"? This cannot be undone.`);
+            if (confirmed) {
+              deleteHospital(hospital.id);
+            }
+          };
+
+          li.appendChild(icon);
+          li.appendChild(link);
+          li.appendChild(deleteBtn);
+          hospitalList.appendChild(li);
+        });
+      });
+    }
+
+    async function deleteHospital(hospitalId) {
+      try {
+        await deleteDoc(doc(db, "hospitals", hospitalId));
+        console.log("Hospital deleted:", hospitalId);
+      } catch (error) {
+        console.error("Error deleting hospital:", error);
+        alert("Failed to delete hospital. Please try again.");
+      }
+    }
+  </script>
+</body>
+
+</html>

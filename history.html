@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Equipment History</title>
+  <link rel="stylesheet" href="styles.css">
+  </head>
+
+<body>
+
+  <!-- Header with logo and text -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <h2 id="equipmentTitle">Loading equipment details...</h2>
+
+  <div class="card large">
+
+  <label for="notesArea"><strong>Service Notes:</strong></label><br>
+  <textarea id="notesArea" rows="15" placeholder="Write notes about this equipment..."></textarea>
+
+  <label for="imageUpload"><strong>Upload Photo:</strong></label><br>
+  <input type="file" id="imageUpload" accept="image/*">
+
+  <div id="imagePreview"></div>
+
+  <div class="button-group">
+    <button id="saveNotesBtn">💾 Save Notes</button>
+    <button id="downloadDocBtn" class="secondary-btn">📄 Download as Word</button>
+    <button onclick="window.history.back()" class="secondary-btn">⬅️ Go Back</button>
+  </div>
+
+  <p id="statusMessage"></p>
+  </div>
+
+  <script type="module" src="history.js"></script>
+</body>
+
+</html>
