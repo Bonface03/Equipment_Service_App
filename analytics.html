@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Analytics & Predictive Maintenance</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'" class="active">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
+  </div>
+
+  <div class="card large" style="display: flex; flex-direction: column; align-items: center;">
+    <h2>Equipment Maintenance Overview</h2>
+    <div style="width: 80%; max-width: 600px;">
+      <canvas id="maintenanceChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card large">
+    <h3>High-Risk Equipment (Needs Attention)</h3>
+    <table id="riskTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Serial Number</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card large" style="margin-top: 20px;">
+    <h2>🤖 AI Predictive Maintenance Insights</h2>
+    <p style="color: #666; font-size: 0.9em;">Model trained on service intervals, parts replaced, and maintenance costs.</p>
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around; align-items: flex-start; margin-top: 20px;">
+      
+      <!-- AI Risk Chart -->
+      <div style="flex: 1; min-width: 300px; max-width: 400px;">
+        <canvas id="aiRiskChart"></canvas>
+      </div>
+
+      <!-- AI Risk Table -->
+      <div style="flex: 2; min-width: 300px; overflow-x: auto;">
+        <table id="aiRiskTable">
+          <thead>
+            <tr>
+              <th>Equipment</th>
+              <th>Serial</th>
+              <th>Risk Score</th>
+              <th>Severity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" style="text-align: center; color: #888;">Initializing AI Model...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="analytics.js"></script>
+</body>
+</html>

@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <title>Equipment History</title>
   <link rel="stylesheet" href="styles.css">
-  </head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
 
 <body>
 
@@ -18,25 +20,38 @@
     </div>
   </div>
 
-  <h2 id="equipmentTitle">Loading equipment details...</h2>
-
-  <div class="card large">
-
-  <label for="notesArea"><strong>Service Notes:</strong></label><br>
-  <textarea id="notesArea" rows="15" placeholder="Write notes about this equipment..."></textarea>
-
-  <label for="imageUpload"><strong>Upload Photo:</strong></label><br>
-  <input type="file" id="imageUpload" accept="image/*">
-
-  <div id="imagePreview"></div>
-
-  <div class="button-group">
-    <button id="saveNotesBtn">💾 Save Notes</button>
-    <button id="downloadDocBtn" class="secondary-btn">📄 Download as Word</button>
-    <button onclick="window.history.back()" class="secondary-btn">⬅️ Go Back</button>
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
   </div>
 
-  <p id="statusMessage"></p>
+  <h2 id="equipmentTitle">Loading equipment details...</h2>
+
+  <div class="card large" style="margin-top: 10px;">
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 30px;">
+      <div style="flex: 1.5; min-width: 350px; display: flex; flex-direction: column;">
+        <label for="notesArea" style="margin-bottom: 10px;"><strong>Service Log Notes:</strong></label>
+        <textarea id="notesArea" rows="14" placeholder="Write symptoms, fixes, or general maintenance notes here..." style="flex: 1; resize: vertical; font-size: 1rem; padding: 15px;"></textarea>
+      </div>
+
+      <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; background: rgba(0,0,0,0.02); padding: 20px; border-radius: 12px; border: 1px dashed #ccc;">
+        <label for="imageUpload"><strong>Photo Attachments (Max 4):</strong></label>
+        <input type="file" id="imageUpload" accept="image/*" multiple style="margin-top: 15px;">
+        <div id="imagePreview" style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;"></div>
+      </div>
+    </div>
+
+    <div class="button-group" style="margin-top: 25px;">
+      <button id="saveNotesBtn">💾 Save Notes</button>
+      <button id="downloadDocBtn" style="background-color: #f39c12; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer;">📥 Download Notes</button>
+      <button id="goToInvoiceBtn" class="secondary-btn">📄 Go to Invoice</button>
+      <button onclick="window.history.back()" class="secondary-btn">⬅️ Go Back</button>
+    </div>
+
+    <p id="statusMessage" style="margin-top: 15px; font-weight: bold;"></p>
   </div>
 
   <script type="module" src="history.js"></script>

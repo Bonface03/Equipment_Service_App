@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Telehealth & Remote Assistance</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    .telehealth-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2rem;
+    }
+    .video-grid {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 1000px;
+    }
+    .video-box {
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .video-box video {
+      width: 100%;
+      height: auto;
+      min-height: 300px;
+      object-fit: cover;
+      background: #222;
+    }
+    .video-label {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .call-controls {
+      background: #f4f6f8;
+      padding: 1.5rem;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .call-controls .id-section {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .call-controls .id-display {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      user-select: all;
+      background: #fff;
+      padding: 5px 10px;
+      border: 1px dashed var(--primary);
+      margin-top: 5px;
+      display: inline-block;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .action-row input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'" class="active">🩺 Live Support</button>
+  </div>
+
+  <div class="telehealth-container">
+    <h2>Remote Video Support</h2>
+    
+    <div class="video-grid">
+      <div class="video-box">
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div class="video-label">Me (Desktop Camera)</div>
+      </div>
+      <div class="video-box">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div class="video-label">Technician (Remote)</div>
+      </div>
+    </div>
+
+    <div class="call-controls">
+      <div class="id-section">
+        <p style="margin: 0;">Tell the technician to call your ID:</p>
+        <div class="id-display" id="myIdDisplay">Loading...</div>
+      </div>
+      
+      <div style="width: 100%; text-align: center; margin: 5px 0;"><strong>OR</strong></div>
+
+      <div class="action-row">
+        <input type="text" id="remoteIdInput" placeholder="Enter Technician's ID to call...">
+        <button id="callBtn" style="background-color: #673ab7; color: white;">📞 Call Technician</button>
+        <button id="hangupBtn" class="secondary-btn" disabled>⛔ End Call</button>
+      </div>
+    </div>
+    
+    <p id="statusOutput" style="margin-top: 15px; font-weight: bold;"></p>
+  </div>
+
+  <script type="module" src="telehealth.js"></script>
+</body>
+</html>

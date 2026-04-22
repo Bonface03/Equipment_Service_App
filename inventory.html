@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spare Parts Inventory</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'" class="active">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="card large" id="adminOnlyInventorySection">
+    <h3>Add Spare Part</h3>
+    <form id="inventoryForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Part Name</label>
+          <input type="text" id="partName" required />
+        </div>
+        <div class="form-group">
+          <label>Quantity in Stock</label>
+          <input type="number" id="partQuantity" required min="0" />
+        </div>
+        <div class="form-group">
+          <label>Minimum Restock Threshold</label>
+          <input type="number" id="partThreshold" required min="1" />
+        </div>
+        <div class="form-group">
+          <label>Cost Per Unit ($)</label>
+          <input type="number" id="partCost" required min="0" step="0.01" />
+        </div>
+      </div>
+      <button type="submit" style="margin-top: 1.5rem;">Add Part</button>
+    </form>
+  </div>
+
+  <div class="card large">
+    <h3>Current Inventory</h3>
+    <table id="inventoryTable">
+      <thead>
+        <tr>
+          <th>Part Name</th>
+          <th>Quantity</th>
+          <th>Threshold</th>
+          <th>Cost/Unit</th>
+          <th class="admin-only">Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  
+  <div id="toast"></div>
+
+  <script type="module" src="inventory.js"></script>
+</body>
+</html>

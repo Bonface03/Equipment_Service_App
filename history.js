@@ -26,13 +26,16 @@ const notesArea = document.getElementById("notesArea");
 const saveBtn = document.getElementById("saveNotesBtn");
 const downloadBtn = document.getElementById("downloadDocBtn");
 const statusMessage = document.getElementById("statusMessage");
-const equipmentTitle = document.getElementById("equipmentTitle");
-const imageUpload = document.getElementById("imageUpload");
 const imagePreview = document.getElementById("imagePreview");
+const goToInvoiceBtn = document.getElementById("goToInvoiceBtn");
 
 let equipmentName = "";
 let serialNumber = "";
-let existingImageUrl = "";
+let existingImageUrls = []; // Array of Base64 Images
+
+goToInvoiceBtn.addEventListener("click", () => {
+  window.location.href = `invoice.html?equipmentId=${equipmentId}`;
+});
 
 // Load equipment details and notes
 async function loadData() {
@@ -62,14 +65,13 @@ async function loadData() {
     if (notesSnap.exists()) {
       const data = notesSnap.data();
       notesArea.value = data.notes || "";
-      existingImageUrl = data.imageUrl || "";
-
-      if (data.imageUrl) {
-        imagePreview.innerHTML = `
-          <p><strong>Uploaded Photo:</strong></p>
-          <img src="${data.imageUrl}" alt="Equipment Photo">
-        `;
+      // Load array securely handling legacy individual image parameters smoothly
+      existingImageUrls = data.imageUrls || [];
+      if (data.imageUrl && !existingImageUrls.includes(data.imageUrl)) {
+        existingImageUrls.push(data.imageUrl);
       }
+      
+      renderImages();
     }
   } catch (error) {
     console.error("Error loading data:", error);
@@ -113,11 +115,37 @@ function compressImage(file) {
   });
 }
 
-// Save notes and upload image
+// Native Renderer for Multi-Photos
+function renderImages() {
+  imagePreview.innerHTML = "";
+  existingImageUrls.forEach((baseImg, index) => {
+    imagePreview.innerHTML += `
+      <div style="position: relative; display: inline-block;">
+         <img src="${baseImg}" style="max-height: 120px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+         <button onclick="window.removeImageAt(${index})" style="position: absolute; top: -5px; right: -5px; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-weight: bold;">X</button>
+      </div>
+    `;
+  });
+}
+
+// Global deletion bind
+window.removeImageAt = async (index) => {
+  if (confirm("Permanently delete this photo?")) {
+    existingImageUrls.splice(index, 1);
+    renderImages();
+    try {
+      await setDoc(doc(db, "equipmentNotes", equipmentId), { imageUrls: existingImageUrls }, { merge: true });
+      statusMessage.textContent = "Photo successfully deleted.";
+      statusMessage.style.color = "orange";
+    } catch (err) {
+      console.error(err);
+    }
+  }
+};
+
+// Save notes and upload images
 saveBtn.addEventListener("click", async () => {
   const notes = notesArea.value.trim();
-  const imageFile = imageUpload.files[0];
-  let imageUrl = existingImageUrl;
 
   if (!equipmentId) {
     statusMessage.textContent = "Missing equipment ID.";
@@ -126,33 +154,40 @@ saveBtn.addEventListener("click", async () => {
   }
 
   try {
-    // Process and save image directly as Base64 format if selected
-    if (imageFile) {
-      statusMessage.textContent = "Processing and bundling photo...";
-      statusMessage.style.color = "var(--primary)";
-      imageUrl = await compressImage(imageFile);
-      existingImageUrl = imageUrl;
+    const files = imageUpload.files;
+    if (files.length > 0) {
+       if (existingImageUrls.length + files.length > 4) {
+          statusMessage.textContent = "Error: Maximum of 4 photos allowed.";
+          statusMessage.style.color = "red";
+          return;
+       }
+       
+       statusMessage.textContent = "Compressing and bundling photos (Please wait)...";
+       statusMessage.style.color = "var(--primary)";
+       
+       for (const file of files) {
+         const compressedBase64 = await compressImage(file);
+         existingImageUrls.push(compressedBase64);
+       }
     }
 
-    // Save notes and image URL
+    // Save notes, and images Array securely nullifying legacy strings
     await setDoc(doc(db, "equipmentNotes", equipmentId), {
       notes,
       equipmentName,
       serialNumber,
-      imageUrl,
+      imageUrls: existingImageUrls,
+      imageUrl: null, // Wipe legacy layout string
       updatedAt: new Date().toISOString()
-    });
+    }, { merge: true });
 
-    statusMessage.textContent = "Notes saved successfully!";
+    statusMessage.textContent = "Notes & Photos saved successfully!";
     statusMessage.style.color = "green";
+    
+    // Refresh Image Input and Panel
+    imageUpload.value = "";
+    renderImages();
 
-    // Show uploaded image
-    if (imageUrl) {
-      imagePreview.innerHTML = `
-        <p><strong>Uploaded Photo:</strong></p>
-        <img src="${imageUrl}" alt="Equipment Photo">
-      `;
-    }
   } catch (error) {
     statusMessage.textContent = `Error saving notes: ${error.message}`;
     statusMessage.style.color = "red";
@@ -160,29 +195,66 @@ saveBtn.addEventListener("click", async () => {
   }
 });
 
-// Download notes as Word document
+// Legacy individual deletion button completely removed to resolve null reference crash
+
+// Reactivated Download Notes Generator unifying Base64 Images + Written Notes
 downloadBtn.addEventListener("click", () => {
-  const content = notesArea.value;
-  const htmlContent = `
-    <html xmlns:o='urn:schemas-microsoft-com:office:office'
-          xmlns:w='urn:schemas-microsoft-com:office:word'
-          xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'><title>Equipment Notes</title></head>
-    <body>
-      <h2>Equipment: ${equipmentName}</h2>
-      <h3>Serial Number: ${serialNumber}</h3>
-      <p>${content.replace(/\n/g, "<br>")}</p>
-      ${existingImageUrl ? `<br><img src="${existingImageUrl}" style="max-width: 500px;" alt="Attached Photo"/>` : ""}
-    </body>
-    </html>
-  `;
-
-  const blob = new Blob([htmlContent], {
-    type: "application/vnd.ms-word"
-  });
-
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${equipmentName}_notes.doc`;
-  link.click();
+    statusMessage.textContent = "Generating PDF...";
+    statusMessage.style.color = "var(--primary)";
+    
+    try {
+        const { jsPDF } = window.jspdf;
+        const docObj = new jsPDF();
+        
+        docObj.setFontSize(22);
+        docObj.text("Equipment Service Log", 20, 20);
+        
+        docObj.setFontSize(12);
+        docObj.setTextColor(100);
+        docObj.text(`System Generated: ${new Date().toLocaleDateString()}`, 20, 30);
+        
+        docObj.setTextColor(0);
+        docObj.setFontSize(14);
+        docObj.text(`Equipment Name: ${equipmentName}`, 20, 45);
+        docObj.text(`Serial Number: ${serialNumber || "N/A"}`, 20, 52);
+        
+        docObj.text("Service Notes:", 20, 65);
+        docObj.setFontSize(11);
+        
+        const notesContent = notesArea.value.trim() || "No specialized notes were recorded.";
+        const splitNotes = docObj.splitTextToSize(notesContent, 170);
+        docObj.text(splitNotes, 20, 72);
+        
+        let yOffset = 72 + (splitNotes.length * 6) + 15;
+        
+        // Loop over the array formatting cleanly to the PDF paper
+        if (existingImageUrls.length > 0) {
+          docObj.setFontSize(14);
+          docObj.text("Attached System Photos:", 20, yOffset);
+          yOffset += 10;
+          
+          existingImageUrls.forEach((imgBase64, index) => {
+             // If we hit the bottom of the page vertically, cleanly break to a brand new paper sheet
+             if (yOffset > 180) {
+                docObj.addPage();
+                yOffset = 20;
+             }
+             try {
+                // Squeeze to scaled proportions fitting gracefully 120 x 90 blocks
+                docObj.addImage(imgBase64, 'JPEG', 20, yOffset, 120, 90);
+                yOffset += 100; // Increment space allocated for next possible image
+             } catch (e) {
+                console.log("Image compression unsupported by jsPDF locally", e);
+             }
+          });
+        }
+        
+        docObj.save(`Service_Log_${equipmentName.replace(/\s+/g, '_')}.pdf`);
+        statusMessage.textContent = "PDF generated successfully!";
+        statusMessage.style.color = "green";
+    } catch(err) {
+        console.error(err);
+        statusMessage.textContent = "Failed to generate PDF.";
+        statusMessage.style.color = "red";
+    }
 });

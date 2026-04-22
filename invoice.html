@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Equipment Invoice</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Header with logo and text -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
+  </div>
+
+  <h2 id="equipmentTitle">Loading invoice details...</h2>
+
+  <div class="card large">
+
+  <div class="form-grid" style="margin-top: 1rem; margin-bottom: 1rem;">
+    <div class="form-group">
+      <label>Invoice Number</label>
+      <input type="text" id="invoiceNumber" placeholder="e.g. INV-1001">
+    </div>
+    <div class="form-group">
+      <label>Parts Used</label>
+      <div style="display: flex; gap: 10px;">
+        <select id="inventorySelect" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+          <option value="">-- Select Inventory Part --</option>
+        </select>
+        <input type="number" id="partQty" value="1" min="1" style="width: 80px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;" placeholder="Qty">
+        <button id="addPartBtn" type="button" class="action-btn" style="width: auto;">Add Part</button>
+      </div>
+      <table class="inventory-table" style="margin-top: 10px; width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Part Name</th>
+            <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd;">Qty</th>
+            <th style="padding: 8px; text-align: right; border-bottom: 2px solid #ddd;">Unit Price</th>
+            <th style="padding: 8px; text-align: right; border-bottom: 2px solid #ddd;">Total</th>
+            <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="selectedPartsTableBody">
+        </tbody>
+      </table>
+      <div style="margin-top: 10px; font-weight: bold; text-align: right;">
+        Total Parts Cost: $<span id="totalPartsCost">0.00</span>
+      </div>
+      <input type="hidden" id="partsCost" value="0">
+    </div>
+    <div class="form-group">
+      <label>Labor Cost ($)</label>
+      <input type="number" id="laborCost" placeholder="0.00" min="0" step="0.01">
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button id="saveInvoiceBtn">💾 Save Invoice Details</button>
+    <button id="generatePdfBtn" class="secondary-btn">📄 Generate PDF Invoice</button>
+    <button onclick="window.history.back()" class="secondary-btn">⬅️ Go Back</button>
+  </div>
+
+  <p id="statusMessage"></p>
+  </div>
+
+  <script type="module" src="invoice.js"></script>
+</body>
+
+</html>

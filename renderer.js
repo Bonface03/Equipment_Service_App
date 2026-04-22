@@ -2,6 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-analytics.js";
 import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 
 // Firebase configuration
 const firebaseConfig = {
@@ -18,6 +19,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 // Expose login function globally
 window.login = function () {
@@ -30,9 +32,38 @@ window.login = function () {
   }
 
   signInWithEmailAndPassword(auth, email, password)
-    .then((userCredential) => {
+    .then(async (userCredential) => {
       const user = userCredential.user;
       console.log("Login successful:", user.email);
+
+      // Fetch or create user role in Firestore
+      try {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
+        let role = "admin"; // default
+
+        // Permanently force the restricted technician scope (overriding any previously cached admin permissions)
+        if (user.email === "technician@user.com") {
+           role = "technician";
+           try {
+             await setDoc(userDocRef, { email: user.email, role: "technician" }, { merge: true });
+           } catch(e) { console.log('Ignored rules write bypass'); }
+        } else {
+          if (userDoc.exists()) {
+            role = userDoc.data().role || "admin";
+          } else {
+            // If no doc exists, create it and default to admin
+            await setDoc(userDocRef, { email: user.email, role: "admin" });
+          }
+        }
+        
+        localStorage.setItem("userRole", role);
+        console.log("User role set to:", role);
+      } catch (err) {
+        console.error("Error fetching role:", err);
+        const fallbackRole = (user.email === "technician@user.com") ? "technician" : "admin";
+        localStorage.setItem("userRole", fallbackRole); 
+      }
 
       // Create popup message
       const popup = document.createElement("div");

@@ -38,6 +38,12 @@ function showToast(message, duration = 3000) {
   }, duration);
 }
 
+// User Role
+const userRole = localStorage.getItem("userRole") || "admin";
+if (userRole !== "admin") {
+  document.getElementById("equipmentForm").parentElement.style.display = "none";
+}
+
 
 
 // Hospital ID check
@@ -126,6 +132,14 @@ function setupEquipmentPage() {
         window.location.href = `history.html?equipmentId=${docSnap.id}`;
       };
 
+      const invoiceBtn = document.createElement("button");
+      invoiceBtn.className = "action-btn invoice-btn";
+      invoiceBtn.textContent = "Invoice";
+      invoiceBtn.style.backgroundColor = "#ff9800"; // Orange color for distinction
+      invoiceBtn.onclick = () => {
+        window.location.href = `invoice.html?equipmentId=${docSnap.id}`;
+      };
+
       const deleteBtn = document.createElement("button");
       deleteBtn.className = "action-btn delete-btn";
       deleteBtn.textContent = "Delete";
@@ -193,9 +207,65 @@ function setupEquipmentPage() {
 
 
 
+      // QR Code Print Button
+      const qrBtn = document.createElement("button");
+      qrBtn.className = "action-btn";
+      qrBtn.textContent = "Print QR";
+      qrBtn.style.backgroundColor = "#673ab7"; // Purple color for distinction
+      qrBtn.onclick = () => {
+        const modal = document.getElementById("qrModal");
+        const previewArea = document.getElementById("qrPreviewArea");
+        const previewText = document.getElementById("qrPreviewText");
+        const confirmPrintBtn = document.getElementById("confirmPrintBtn");
+        
+        previewArea.innerHTML = "";
+        previewText.textContent = `${data.name} (SN: ${data.serialNumber})`;
+        
+        new QRCode(previewArea, {
+          text: `https://equipmentserviceapp-31e43.web.app/history.html?equipmentId=${docSnap.id}`,
+          width: 128,
+          height: 128
+        });
+
+        modal.style.display = "block";
+
+        const closeModal = () => modal.style.display = "none";
+        document.getElementById("closeQrModal").onclick = closeModal;
+
+        // Cleanup old listeners and bind new print sequence
+        confirmPrintBtn.onclick = () => {
+          const qrCanvas = previewArea.querySelector("canvas");
+          if (!qrCanvas) return;
+          const qrDataUrl = qrCanvas.toDataURL();
+          
+          const printWindow = window.open('', '_blank');
+          printWindow.document.write(`
+            <html>
+              <style>
+                body { text-align: center; font-family: sans-serif; padding-top: 50px; }
+                img { width: 200px; height: 200px; }
+              </style>
+              <body>
+                <h2>${data.name}</h2>
+                <p>SN: ${data.serialNumber}</p>
+                <img src="${qrDataUrl}" />
+                <script>window.onload = function() { window.print(); window.close(); }</script>
+              </body>
+            </html>
+          `);
+          printWindow.document.close();
+          closeModal();
+        };
+      };
+
       actionsCell.appendChild(historyBtn);
-      actionsCell.appendChild(deleteBtn);
-      actionsCell.appendChild(saveBtn);
+      actionsCell.appendChild(invoiceBtn);
+      actionsCell.appendChild(qrBtn);
+      
+      if (userRole === "admin") {
+        actionsCell.appendChild(deleteBtn);
+        actionsCell.appendChild(saveBtn);
+      }
 
       tr.appendChild(nameCell);
       tr.appendChild(serialCell);
