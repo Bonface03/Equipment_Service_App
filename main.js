@@ -19,6 +19,23 @@ function createWindow() {
 
   mainWindow.loadFile('index.html');
 
+  // Grant camera and microphone permissions for WebRTC
+  const { session } = mainWindow.webContents;
+  
+  session.setPermissionRequestHandler((webContents, permission, callback) => {
+    if (permission === 'media' || permission === 'camera' || permission === 'microphone') {
+      return callback(true);
+    }
+    callback(false);
+  });
+
+  session.setPermissionCheckHandler((webContents, permission) => {
+    if (permission === 'camera' || permission === 'microphone') {
+      return true;
+    }
+    return false;
+  });
+
   // Prevent app from quitting when clicking 'X'
   mainWindow.on('close', (event) => {
     if (!app.isQuitting) {
@@ -43,7 +60,7 @@ function createTray() {
     }
   ]);
   
-  tray.setToolTip('Utano Equipment Service App');
+  tray.setToolTip('Hospital Equipment Service App');
   tray.setContextMenu(contextMenu);
   
   tray.on('double-click', () => mainWindow.show());

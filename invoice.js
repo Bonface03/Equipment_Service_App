@@ -30,14 +30,24 @@ const equipmentId = new URLSearchParams(window.location.search).get("equipmentId
 const saveBtn = document.getElementById("saveInvoiceBtn");
 const statusMessage = document.getElementById("statusMessage");
 const equipmentTitle = document.getElementById("equipmentTitle");
+
 const invoiceNumberInput = document.getElementById("invoiceNumber");
-const partsCostInput = document.getElementById("partsCost");
+const invoiceDateInput = document.getElementById("invoiceDate");
+const billToNameInput = document.getElementById("billToName");
+const billToAddressInput = document.getElementById("billToAddress");
 
 const inventorySelect = document.getElementById("inventorySelect");
 const partQtyInput = document.getElementById("partQty");
 const addPartBtn = document.getElementById("addPartBtn");
 const selectedPartsTableBody = document.getElementById("selectedPartsTableBody");
 const totalPartsCostDisplay = document.getElementById("totalPartsCost");
+const partsCostInput = document.getElementById("partsCost");
+
+const customDescInput = document.getElementById("customDesc");
+const customPriceInput = document.getElementById("customPrice");
+const addCustomBtn = document.getElementById("addCustomBtn");
+const customItemsTableBody = document.getElementById("customItemsTableBody");
+const totalCustomCostDisplay = document.getElementById("totalCustomCost");
 
 const laborCostInput = document.getElementById("laborCost");
 const generatePdfBtn = document.getElementById("generatePdfBtn");
@@ -47,6 +57,7 @@ let serialNumber = "";
 let inventoryItems = [];
 let selectedParts = [];
 let originalSavedParts = [];
+let customItems = [];
 
 // Load inventory logic
 async function loadInventory() {
@@ -119,7 +130,6 @@ function updateSelectedPartsUI() {
     tr.appendChild(actionTd);
 
     selectedPartsTableBody.appendChild(tr);
-
     totalPartsCost += lineTotal;
   });
 
@@ -144,6 +154,62 @@ addPartBtn.addEventListener("click", () => {
     partQtyInput.value = 1; // Reset qty input
     updateSelectedPartsUI();
   }
+});
+
+// Update Custom Items UI
+function updateCustomItemsUI() {
+  customItemsTableBody.innerHTML = "";
+  let totalCustomCost = 0;
+
+  customItems.forEach((item, index) => {
+    const tr = document.createElement("tr");
+    tr.style.borderBottom = "1px solid #eee";
+
+    const descTd = document.createElement("td");
+    descTd.style.padding = "8px";
+    descTd.textContent = item.description;
+
+    const priceTd = document.createElement("td");
+    priceTd.style.padding = "8px";
+    priceTd.style.textAlign = "right";
+    priceTd.textContent = `$${parseFloat(item.price).toFixed(2)}`;
+
+    const actionTd = document.createElement("td");
+    actionTd.style.padding = "8px";
+    actionTd.style.textAlign = "center";
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "❌";
+    removeBtn.style.background = "none";
+    removeBtn.style.border = "none";
+    removeBtn.style.cursor = "pointer";
+    removeBtn.style.color = "red";
+    removeBtn.onclick = () => {
+      customItems.splice(index, 1);
+      updateCustomItemsUI();
+    };
+    actionTd.appendChild(removeBtn);
+
+    tr.appendChild(descTd);
+    tr.appendChild(priceTd);
+    tr.appendChild(actionTd);
+
+    customItemsTableBody.appendChild(tr);
+    totalCustomCost += parseFloat(item.price);
+  });
+
+  totalCustomCostDisplay.textContent = totalCustomCost.toFixed(2);
+}
+
+// Add Custom Item Logic
+addCustomBtn.addEventListener("click", () => {
+  const desc = customDescInput.value.trim();
+  const price = parseFloat(customPriceInput.value);
+  if (!desc || isNaN(price) || price < 0) return;
+
+  customItems.push({ description: desc, price: price });
+  customDescInput.value = "";
+  customPriceInput.value = "";
+  updateCustomItemsUI();
 });
 
 // Load equipment details and invoice
@@ -174,6 +240,12 @@ async function loadData() {
     if (notesSnap.exists()) {
       const data = notesSnap.data();
       invoiceNumberInput.value = data.invoiceNumber || "";
+      
+      // Default to today if no date saved
+      invoiceDateInput.value = data.invoiceDate || new Date().toISOString().split('T')[0];
+      billToNameInput.value = data.billToName || "";
+      billToAddressInput.value = data.billToAddress || "";
+      
       partsCostInput.value = data.partsCost || "0";
       laborCostInput.value = data.laborCost || "";
       
@@ -182,6 +254,13 @@ async function loadData() {
         originalSavedParts = JSON.parse(JSON.stringify(data.selectedParts));
         updateSelectedPartsUI();
       }
+      
+      if (data.customItems) {
+        customItems = JSON.parse(JSON.stringify(data.customItems));
+        updateCustomItemsUI();
+      }
+    } else {
+      invoiceDateInput.value = new Date().toISOString().split('T')[0];
     }
   } catch (error) {
     console.error("Error loading data:", error);
@@ -205,7 +284,6 @@ saveBtn.addEventListener("click", async () => {
     statusMessage.style.color = "blue";
     
     // Inventory Synchronization
-    // Deduct newly added parts
     for (const part of selectedParts) {
       const originalPart = originalSavedParts.find(p => p.id === part.id);
       const originalQty = originalPart ? originalPart.qty : 0;
@@ -216,14 +294,11 @@ saveBtn.addEventListener("click", async () => {
         const partSnap = await getDoc(partRef);
         if (partSnap.exists()) {
           const currentStock = partSnap.data().quantity;
-          await updateDoc(partRef, {
-            quantity: currentStock - netDeduction
-          });
+          await updateDoc(partRef, { quantity: currentStock - netDeduction });
         }
       }
     }
 
-    // Refund removed parts
     for (const origPart of originalSavedParts) {
       const stillExists = selectedParts.find(p => p.id === origPart.id);
       if (!stillExists) {
@@ -231,27 +306,27 @@ saveBtn.addEventListener("click", async () => {
         const partSnap = await getDoc(partRef);
         if (partSnap.exists()) {
           const currentStock = partSnap.data().quantity;
-          await updateDoc(partRef, {
-            quantity: currentStock + origPart.qty
-          });
+          await updateDoc(partRef, { quantity: currentStock + origPart.qty });
         }
       }
     }
 
-    const invoiceNumber = invoiceNumberInput.value.trim();
-    // Save invoice and costs
+    // Save invoice
     await setDoc(doc(db, "equipmentNotes", equipmentId), {
-      invoiceNumber,
+      invoiceNumber: invoiceNumberInput.value.trim(),
+      invoiceDate: invoiceDateInput.value,
+      billToName: billToNameInput.value.trim(),
+      billToAddress: billToAddressInput.value.trim(),
       partsCost: parseFloat(partsCostInput.value) || 0,
       selectedParts,
+      customItems,
       laborCost: parseFloat(laborCostInput.value) || 0,
       updatedAt: new Date().toISOString()
     }, { merge: true });
 
-    // Update baseline
     originalSavedParts = JSON.parse(JSON.stringify(selectedParts));
 
-    statusMessage.textContent = "Invoice saved & Inventory deducted successfully!";
+    statusMessage.textContent = "Invoice saved successfully!";
     statusMessage.style.color = "green";
   } catch (error) {
     statusMessage.textContent = `Error saving invoice: ${error.message}`;
@@ -270,99 +345,187 @@ generatePdfBtn.addEventListener("click", () => {
   
   const doc = new window.jspdf.jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   
-  // Header
-  // Setting colors for aesthetic matching
-  doc.setFillColor(0, 150, 136); // #009688
-  doc.rect(0, 0, pageWidth, 40, 'F');
+  // Customization
+  const hardcodedAddress = "15 Skymaster Drive\nTel: +263 774 671 296";
+  const bankName = "First Capital Bank";
+  const bankAccount = "0123 4567 8901";
+  const contactEmail = "hello@equipmentservice.app";
+
+  // Background geometric shapes (matching the provided image style)
+  doc.setFillColor(245, 245, 245);
+  doc.triangle(0, 0, 80, 0, 0, 80, 'F');
   
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(22);
-  doc.text("SERVICE INVOICE", pageWidth / 2, 25, { align: 'center' });
+  doc.setFillColor(235, 235, 235);
+  doc.triangle(0, 0, 50, 0, 0, 50, 'F');
   
-  // App/Hospital Info
+  doc.setFillColor(225, 225, 225);
+  doc.triangle(0, 20, 60, 0, 0, 60, 'F');
+
+  // Company logo proxy & details (Top Right)
+  doc.setFillColor(150, 150, 150);
+  doc.triangle(pageWidth - 25, 18, pageWidth - 15, 18, pageWidth - 20, 25, 'F');
+  doc.setFillColor(100, 100, 100);
+  doc.triangle(pageWidth - 20, 12, pageWidth - 10, 12, pageWidth - 15, 19, 'F');
+
+  doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
-  doc.setFontSize(12);
-  doc.text("Equipment Service App", 15, 55);
+  doc.setFontSize(16);
+  doc.text("Equipment Service App", pageWidth - 15, 35, { align: "right" });
+  
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.text(`Date: ${new Date().toLocaleDateString()}`, 15, 62);
-  
-  const invoiceNum = invoiceNumberInput.value.trim();
-  if (invoiceNum) {
-    doc.text(`Invoice #: ${invoiceNum}`, 15, 68);
-  }
-  
-  // Equipment Info
-  doc.setFontSize(14);
-  doc.text("Equipment Details", 15, 80);
-  doc.setFontSize(10);
-  doc.text(`Equipment Name: ${equipmentName}`, 15, 87);
-  doc.text(`Serial Number: ${serialNumber}`, 15, 93);
-  
-  // Costs Table Header
-  let y = 105;
-  doc.setFillColor(240, 240, 240);
-  doc.rect(15, y, pageWidth - 30, 10, 'F');
-  doc.setFont(undefined, 'bold');
-  doc.text("Item", 20, y + 7);
-  doc.text("Cost", pageWidth - 40, y + 7, { align: 'right' });
-  
-  // Cost Items
-  y += 15;
-  doc.setFont(undefined, 'normal');
-  const lCost = parseFloat(laborCostInput.value) || 0;
-  let pCost = 0;
-  
-  if (selectedParts.length > 0) {
-    doc.text("Spare Parts & Materials", 20, y);
-    y += 7;
-    selectedParts.forEach(part => {
-      const p = parseFloat(part.cost) || 0;
-      const lineCost = p * (part.qty || 1);
-      doc.text(`- ${part.name} (x${part.qty || 1} @ $${p.toFixed(2)})`, 25, y);
-      doc.text(`$${lineCost.toFixed(2)}`, pageWidth - 40, y, { align: 'right' });
-      pCost += lineCost;
-      y += 7;
-    });
-    y += 3; // Add extra spacing after parts
-  } else {
-    // Legacy support if partsCost is populated without selectedParts
-    pCost = parseFloat(partsCostInput.value) || 0;
-    doc.text("Spare Parts & Materials", 20, y);
-    doc.text(`$${pCost.toFixed(2)}`, pageWidth - 40, y, { align: 'right' });
-    y += 10;
-  }
-  
-  doc.setFont(undefined, 'bold');
-  doc.text("Labor & Services", 20, y);
-  doc.setFont(undefined, 'normal');
-  doc.text(`$${lCost.toFixed(2)}`, pageWidth - 40, y, { align: 'right' });
-  
-  // Total Line
-  y += 10;
-  doc.setLineWidth(0.5);
-  doc.line(15, y, pageWidth - 15, y);
-  y += 7;
-  
-  // Total Row
-  doc.setFontSize(12);
-  doc.setFont(undefined, 'bold');
-  const total = pCost + lCost;
-  doc.text("TOTAL DUE", 20, y);
-  doc.text(`$${total.toFixed(2)}`, pageWidth - 40, y, { align: 'right' });
-  
-  doc.setLineWidth(0.0);
-  doc.setFont(undefined, 'normal');
-
-  // Quality Statement
-  y += 30;
-  doc.setFont(undefined, 'italic');
   doc.setTextColor(100, 100, 100);
-  doc.text("where quality meets expectation", pageWidth / 2, y, { align: 'center' });
+  let yAddr = 42;
+  hardcodedAddress.split('\n').forEach(line => {
+    doc.text(line, pageWidth - 15, yAddr, { align: "right" });
+    yAddr += 5;
+  });
 
-  // No service notes included to fulfill criteria "seperately without having to print history of machine on invoice"
-  // Download
+  // INVOICE title
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(36);
+  doc.text("INVOICE", 15, 75);
+  
+  // Underline for INVOICE
+  doc.setLineWidth(1.5);
+  doc.line(15, 80, 75, 80);
+
+  // Left & Right Details Section
+  let yDetails = 95;
+  doc.setFontSize(10);
+  
+  // Left side: Invoice No and Bill To
+  doc.setFont("helvetica", "bold");
+  doc.text("Invoice No:", 15, yDetails);
+  doc.setFont("helvetica", "normal");
+  doc.text(invoiceNumberInput.value || "—", 40, yDetails);
+
+  yDetails += 10;
+  doc.setFont("helvetica", "bold");
+  doc.text("Bill to:", 15, yDetails);
+  doc.setFont("helvetica", "normal");
+  
+  const bName = billToNameInput.value || "Walk-in Customer";
+  const bAddr = billToAddressInput.value || "Address Not Provided";
+  
+  doc.text(bName, 40, yDetails);
+  const bAddrLines = doc.splitTextToSize(bAddr, 60);
+  doc.text(bAddrLines, 40, yDetails + 5);
+
+  // Right side: Date
+  doc.setFont("helvetica", "bold");
+  doc.text("Date:", pageWidth - 70, 95);
+  doc.setFont("helvetica", "normal");
+  
+  let rawDate = invoiceDateInput.value;
+  let formattedDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (rawDate) {
+    formattedDate = new Date(rawDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  doc.text(formattedDate, pageWidth - 50, 95);
+
+  // Table setup
+  let yTable = yDetails + 10 + (bAddrLines.length * 5);
+  
+  // Dotted Top Line
+  doc.setLineDashPattern([1, 1], 0);
+  doc.setLineWidth(0.5);
+  doc.line(15, yTable, pageWidth - 15, yTable);
+  
+  // Table Headers
+  yTable += 6;
+  doc.setFont("helvetica", "bold");
+  doc.text("Item", 20, yTable);
+  doc.text("Description", 45, yTable);
+  doc.text("Price", pageWidth - 55, yTable, { align: "right" });
+  doc.text("Amount", pageWidth - 20, yTable, { align: "right" });
+  
+  yTable += 4;
+  doc.line(15, yTable, pageWidth - 15, yTable);
+  doc.setLineDashPattern([], 0); // reset solid
+  
+  // Items iteration
+  yTable += 8;
+  doc.setFont("helvetica", "normal");
+  let totalAmount = 0;
+  let index = 1;
+
+  const renderRow = (desc, price, amount) => {
+    // Check page break
+    if (yTable > pageHeight - 60) {
+      doc.addPage();
+      yTable = 20;
+    }
+    
+    doc.text(`${index}.`, 20, yTable);
+    const descLines = doc.splitTextToSize(desc, 80);
+    doc.text(descLines, 45, yTable);
+    
+    doc.text(`$${parseFloat(price).toFixed(2)}`, pageWidth - 55, yTable, { align: "right" });
+    doc.text(`$${parseFloat(amount).toFixed(2)}`, pageWidth - 20, yTable, { align: "right" });
+    
+    totalAmount += parseFloat(amount);
+    yTable += (descLines.length * 5) + 3;
+    index++;
+  };
+
+  // Labor
+  const lCost = parseFloat(laborCostInput.value) || 0;
+  if (lCost > 0) {
+    renderRow(`Labor / Service for ${equipmentName}`, lCost, lCost);
+  }
+
+  // Inventory Parts
+  selectedParts.forEach(part => {
+    const p = parseFloat(part.cost) || 0;
+    const amount = p * (part.qty || 1);
+    renderRow(`${part.name} (Qty: ${part.qty || 1})`, p, amount);
+  });
+
+  // Custom Line Items
+  customItems.forEach(item => {
+    renderRow(item.description, item.price, item.price);
+  });
+
+  // Dotted Bottom Line
+  doc.setLineDashPattern([1, 1], 0);
+  doc.line(15, yTable, pageWidth - 15, yTable);
+  doc.setLineDashPattern([], 0);
+
+  // Total
+  yTable += 12;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text("Total", pageWidth - 70, yTable, { align: "right" });
+  doc.text(`$${totalAmount.toFixed(2)}`, pageWidth - 20, yTable, { align: "right" });
+
+  // Footer (Bank details & Contact)
+  const yFooter = pageHeight - 40;
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "bold");
+  doc.text("Bank Name:", 15, yFooter);
+  doc.setFont("helvetica", "normal");
+  doc.text(bankName, 45, yFooter);
+
+  doc.setFont("helvetica", "bold");
+  doc.text("Bank Account:", 15, yFooter + 6);
+  doc.setFont("helvetica", "normal");
+  doc.text(bankAccount, 45, yFooter + 6);
+
+  // Dotted line before very bottom footer
+  doc.setLineDashPattern([1, 1], 0);
+  doc.line(15, yFooter + 15, pageWidth - 15, yFooter + 15);
+  doc.setLineDashPattern([], 0);
+
+  doc.setFontSize(8);
+  doc.setTextColor(150, 150, 150);
+  doc.text("Mediocrity is immorality and excellence is not optional", pageWidth / 2, yFooter + 22, { align: "center" });
+
+  // Save PDF
   let pdfName = `${equipmentName.replace(/\s+/g, '_')}_Invoice`;
-  if (invoiceNum) pdfName += `_${invoiceNum}`;
+  if (invoiceNumberInput.value) pdfName += `_${invoiceNumberInput.value.trim()}`;
   doc.save(`${pdfName}.pdf`);
 });

@@ -2,7 +2,7 @@
   "name": "electron-app",
   "version": "1.0.0",
   "main": "main.js",
-  "description": "Utano Africa Equipment Service App - Desktop Version",
+  "description": "Hospital Equipment Service App - Desktop Version",
   "author": "Bonface Garidzanayi",
   "license": "ISC",
   "scripts": {
@@ -17,7 +17,6 @@
     "hospital",
     "equipment",
     "service",
-    "utano",
     "desktop-app"
   ],
   "devDependencies": {
@@ -42,8 +41,8 @@
     "node-cron": "^4.2.1"
   },
   "build": {
-    "appId": "com.utano.equipmentservice",
-    "productName": "Utano Equipment Service App",
+    "appId": "com.hospital.equipmentservice",
+    "productName": "Hospital Equipment Service App",
     "win": {
       "target": "nsis",
       "icon": "assets/icon.ico"

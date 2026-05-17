@@ -37,7 +37,21 @@
       <input type="text" id="invoiceNumber" placeholder="e.g. INV-1001">
     </div>
     <div class="form-group">
-      <label>Parts Used</label>
+      <label>Date</label>
+      <input type="date" id="invoiceDate">
+    </div>
+    <div class="form-group">
+      <label>Bill To (Customer Name)</label>
+      <input type="text" id="billToName" placeholder="e.g. Liceria & Co.">
+    </div>
+    <div class="form-group">
+      <label>Bill To (Address)</label>
+      <input type="text" id="billToAddress" placeholder="e.g. 123 Anywhere St.">
+    </div>
+
+    <!-- Inventory Parts Section -->
+    <div class="form-group" style="grid-column: 1 / -1; margin-top: 10px;">
+      <h3 style="font-size: 1.1rem; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Inventory Parts Used</h3>
       <div style="display: flex; gap: 10px;">
         <select id="inventorySelect" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
           <option value="">-- Select Inventory Part --</option>
@@ -62,6 +76,30 @@
         Total Parts Cost: $<span id="totalPartsCost">0.00</span>
       </div>
       <input type="hidden" id="partsCost" value="0">
+    </div>
+
+    <!-- Custom Items Section -->
+    <div class="form-group" style="grid-column: 1 / -1; margin-top: 10px;">
+      <h3 style="font-size: 1.1rem; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Custom Line Items</h3>
+      <div style="display: flex; gap: 10px;">
+        <input type="text" id="customDesc" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ccc;" placeholder="e.g. Repair Service">
+        <input type="number" id="customPrice" min="0" step="0.01" style="width: 100px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;" placeholder="Price ($)">
+        <button id="addCustomBtn" type="button" class="action-btn" style="width: auto; background: var(--secondary);">Add Item</button>
+      </div>
+      <table class="inventory-table" style="margin-top: 10px; width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Description</th>
+            <th style="padding: 8px; text-align: right; border-bottom: 2px solid #ddd;">Amount ($)</th>
+            <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="customItemsTableBody">
+        </tbody>
+      </table>
+      <div style="margin-top: 10px; font-weight: bold; text-align: right;">
+        Total Custom Items: $<span id="totalCustomCost">0.00</span>
+      </div>
     </div>
     <div class="form-group">
       <label>Labor Cost ($)</label>

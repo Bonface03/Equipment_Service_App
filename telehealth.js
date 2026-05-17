@@ -17,15 +17,26 @@ function updateStatus(msg, isError = false) {
 
 // 1. Get Camera User Media Output
 async function initializeMedia() {
+  const videoConstraints = {
+    width: { ideal: 640, max: 1280 },
+    height: { ideal: 480, max: 720 },
+    frameRate: { ideal: 15, max: 24 }
+  };
+
   try {
     updateStatus("Requesting camera permissions...");
-    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: videoConstraints,
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
     localVideo.srcObject = localStream;
     updateStatus("Camera activated. Ready to connect.");
-    initializePeer();
   } catch (err) {
     console.error("Camera error:", err);
-    updateStatus("Failed to access desktop camera/microphone. Please manually allow permissions inside your system settings.", true);
+    updateStatus("Camera/Mic in use by another app. You can still receive calls, but won't send video.", true);
+  } finally {
+    // Always initialize peer so they can still receive remote video!
+    initializePeer();
   }
 }
 
@@ -43,9 +54,15 @@ function initializePeer() {
   // Handle incoming calls from remote technicians automatically
   peer.on("call", (call) => {
     // Send our local stream implicitly whenever they connect
-    call.answer(localStream);
+    if (localStream) call.answer(localStream);
+    else call.answer();
     handleCallEvents(call);
     updateStatus("Incoming technician call received and answered automatically.");
+  });
+
+  peer.on("disconnected", () => {
+    updateStatus("Signaling server disconnected. Reconnecting...");
+    peer.reconnect();
   });
 
   peer.on("error", (err) => {
