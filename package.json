@@ -2,38 +2,47 @@
   "name": "electron-app",
   "version": "1.0.0",
   "main": "main.js",
-  "description": "Utano Africa Equipment Service App - Desktop Version",
+  "description": "Hospital Equipment Service App - Desktop Version",
   "author": "Bonface Garidzanayi",
   "license": "ISC",
   "scripts": {
-    "start": "electron .",
+    "start": "electron-forge start",
     "dist": "electron-builder",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "package": "electron-forge package",
+    "make": "electron-forge make"
   },
   "keywords": [
     "electron",
     "hospital",
     "equipment",
     "service",
-    "utano",
     "desktop-app"
   ],
   "devDependencies": {
-    "electron": "^38.1.2",
-    "electron-builder": "^24.0.0"
+    "@electron-forge/cli": "^7.11.1",
+    "@electron-forge/maker-deb": "^7.11.1",
+    "@electron-forge/maker-rpm": "^7.11.1",
+    "@electron-forge/maker-squirrel": "^7.11.1",
+    "@electron-forge/maker-zip": "^7.11.1",
+    "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
+    "@electron-forge/plugin-fuses": "^7.11.1",
+    "@electron/fuses": "^1.8.0",
+    "electron": "^38.1.2"
   },
   "dependencies": {
     "@sendgrid/mail": "^8.1.6",
     "axios": "^1.12.2",
     "body-parser": "^2.2.0",
     "cors": "^2.8.5",
+    "electron-squirrel-startup": "^1.0.1",
     "express": "^5.1.0",
     "firebase-admin": "^13.5.0",
     "node-cron": "^4.2.1"
   },
   "build": {
-    "appId": "com.utano.equipmentservice",
-    "productName": "Utano Equipment Service App",
+    "appId": "com.hospital.equipmentservice",
+    "productName": "Hospital Equipment Service App",
     "win": {
       "target": "nsis",
       "icon": "assets/icon.ico"

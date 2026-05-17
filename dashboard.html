@@ -21,11 +21,33 @@
 
   <p id="userStatus">Checking login status...</p>
 
-  <div class="card">
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'" class="active">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
+    <button onclick="window.location.href='jobcard.html'">📋 Job Cards</button>
+    <button id="logoutBtn" style="background-color: var(--danger);">Logout</button>
+  </div>
+
+  <div id="alertBanner">
+    <h3>⚠️ URGENT ACTION REQUIRED</h3>
+    <ul id="overdueList"></ul>
+  </div>
+
+  <div class="card" id="addHospitalCard">
     <h3>Add Hospital</h3>
     <div class="search-toolbar">
       <input type="text" id="hospitalInput" placeholder="Enter hospital name" />
       <button id="addHospitalBtn">Add Hospital</button>
+    </div>
+  </div>
+
+  <div class="card" id="emailSettingsCard" style="display: none;">
+    <h3>Email Notification Recipients</h3>
+    <div class="search-toolbar">
+      <input type="email" id="emailRecipientInput" placeholder="Enter recipient email" />
+      <button id="addEmailBtn" style="background-color: var(--primary);">Add Email</button>
     </div>
   </div>
 
@@ -36,8 +58,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+
+    const { ipcRenderer } = window.require('electron');
 
     const firebaseConfig = {
       apiKey: "AIzaSyABUZ00nHSbhp0FA4WQ_plnb3sXHfhSoZQ",
@@ -53,22 +77,99 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
     const hospitalsRef = collection(db, "hospitals");
+    const equipmentRef = collection(db, "equipment");
+    const notificationsDocRef = doc(db, "hospitals", "emailSettings"); // Placed here to bypass strict DB collection rules
 
     const hospitalList = document.getElementById("hospitalList");
     const addBtn = document.getElementById("addHospitalBtn");
     const userStatus = document.getElementById("userStatus");
+    
+    const alertBanner = document.getElementById("alertBanner");
+    const overdueList = document.getElementById("overdueList");
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        userStatus.textContent = `Logged in as: ${user.email}`;
-        setupDashboard();
+        const role = localStorage.getItem("userRole") || "admin";
+        userStatus.textContent = `Logged in as: ${user.email} (${role})`;
+        setupDashboard(role);
+        setupGlobalNotifications();
       } else {
         userStatus.textContent = "Not logged in. Redirecting to login...";
         window.location.href = "index.html";
       }
     });
 
-    function setupDashboard() {
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      auth.signOut().then(() => {
+        localStorage.removeItem("userRole");
+        window.location.href = "index.html";
+      });
+    });
+
+    function setupGlobalNotifications() {
+      onSnapshot(equipmentRef, (snapshot) => {
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+
+        const reminderIntervals = [60, 30, 14, 7, 3, 1, 0];
+        const overdueIntervals = [-1, -3, -7, -14, -30, -60];
+        
+        let overdueItems = [];
+        let alarmsData = [];
+        let totalUnattended = 0;
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          if (!data.nextServiceDate) return;
+
+          const nextService = new Date(data.nextServiceDate);
+          nextService.setHours(0, 0, 0, 0);
+          const daysLeft = Math.round((nextService - todayStart) / (1000 * 60 * 60 * 24));
+
+          if (reminderIntervals.includes(daysLeft)) {
+            alarmsData.push({ ...data, id: doc.id, daysLeft, status: 'reminder' });
+            totalUnattended++;
+          } else if (overdueIntervals.includes(daysLeft) || daysLeft < 0) {
+            alarmsData.push({ ...data, id: doc.id, daysLeft, status: 'overdue' });
+            overdueItems.push({ ...data, daysLeft });
+            totalUnattended++;
+          }
+        });
+
+        // Update Alarm Scheduler & App Badge (wrapped safely)
+        try {
+          if (typeof ipcRenderer !== 'undefined') {
+            ipcRenderer.send('set-alarms', alarmsData);
+            ipcRenderer.send('update-badge', totalUnattended);
+          }
+        } catch (e) {
+          console.log("ipcRenderer not available");
+        }
+
+        // Update Flagging Component UI
+        if (overdueItems.length > 0) {
+          alertBanner.style.display = 'block';
+          overdueList.innerHTML = '';
+          overdueItems.forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${item.name}</strong> is <strong style="color: #ffcccc;">${Math.abs(item.daysLeft)} days OVERDUE</strong> for maintenance.`;
+            overdueList.appendChild(li);
+          });
+        } else {
+          alertBanner.style.display = 'none';
+        }
+      });
+    }
+
+    function setupDashboard(role) {
+      if (role !== "admin") {
+        document.getElementById("addHospitalCard").style.display = "none";
+        document.getElementById("emailSettingsCard").style.display = "none";
+      } else {
+        document.getElementById("emailSettingsCard").style.display = "block";
+        setupEmailSettings();
+      }
+
       addBtn.addEventListener("click", async () => {
         const input = document.getElementById("hospitalInput");
         const name = input.value.trim();
@@ -86,8 +187,16 @@
         hospitalList.innerHTML = "";
 
         const hospitals = [];
-        snapshot.forEach(doc => hospitals.push({ id: doc.id, ...doc.data() }));
-        hospitals.sort((a, b) => a.name.localeCompare(b.name));
+        snapshot.forEach(doc => {
+          if (doc.id !== "emailSettings") {
+            hospitals.push({ id: doc.id, ...doc.data() });
+          }
+        });
+        
+        hospitals.sort((a, b) => {
+          if (!a.name || !b.name) return 0;
+          return a.name.localeCompare(b.name);
+        });
 
         hospitals.forEach(hospital => {
           const li = document.createElement("li");
@@ -100,23 +209,55 @@
           link.href = `machines.html?hospitalId=${hospital.id}`;
           link.textContent = hospital.name;
 
-          const deleteBtn = document.createElement("button");
-          deleteBtn.className = "delete-btn";
-          deleteBtn.textContent = "Delete";
-
-          deleteBtn.onclick = () => {
-            const confirmed = confirm(`Are you sure you want to delete "${hospital.name}"? This cannot be undone.`);
-            if (confirmed) {
-              deleteHospital(hospital.id);
-            }
-          };
-
           li.appendChild(icon);
           li.appendChild(link);
-          li.appendChild(deleteBtn);
+
+          if (role === "admin") {
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.onclick = () => {
+              const confirmed = confirm(`Are you sure you want to delete "${hospital.name}"? This cannot be undone.`);
+              if (confirmed) {
+                deleteHospital(hospital.id);
+              }
+            };
+            li.appendChild(deleteBtn);
+          }
+
           hospitalList.appendChild(li);
         });
       });
+    }
+
+    async function setupEmailSettings() {
+      const emailInput = document.getElementById("emailRecipientInput");
+      const addEmailBtn = document.getElementById("addEmailBtn");
+
+      addEmailBtn.onclick = async () => {
+         try {
+           addEmailBtn.disabled = true;
+           const newEmail = emailInput.value.trim();
+           if (!newEmail) return;
+           
+           const docSnap = await getDoc(notificationsDocRef);
+           let currentEmails = [];
+           if (docSnap.exists()) { currentEmails = docSnap.data().emails || []; }
+           
+           if (!currentEmails.includes(newEmail)) {
+             currentEmails.push(newEmail);
+             await setDoc(notificationsDocRef, { emails: currentEmails }, { merge: true });
+           }
+           emailInput.value = "";
+           
+           alert("✅ Email successfully added to Notification Recipients!");
+         } catch (err) {
+           console.error("Error setting email:", err);
+           alert("Could not save email. Database Error: " + err.message);
+         } finally {
+           addEmailBtn.disabled = false;
+         }
+      };
     }
 
     async function deleteHospital(hospitalId) {

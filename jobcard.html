@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Job Card Generator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Header with logo and text -->
+  <div id="header">
+    <img src="new_logo.png" alt="App Logo" id="appLogo">
+    <div id="headerText">
+      <h1>Hospital</h1>
+      <p>Equipment Service App</p>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
+    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
+    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
+    <button class="active">📋 Job Cards</button>
+  </div>
+
+  <h2 id="pageTitle">Generate Job Card</h2>
+
+  <div class="card large">
+
+    <div class="form-group" style="margin-bottom: 2rem;">
+      <label>Select Equipment / Invoice Record</label>
+      <select id="equipmentSelect">
+        <option value="">-- Select an Equipment Record --</option>
+      </select>
+    </div>
+
+    <div id="jobCardPreview" style="display: none;">
+      <div class="form-grid" style="margin-top: 1rem; margin-bottom: 1rem;">
+        
+        <div class="form-group">
+          <label>Equipment Name</label>
+          <input type="text" id="previewEqName" readonly style="background: #f0f0f0;">
+        </div>
+        <div class="form-group">
+          <label>Serial Number</label>
+          <input type="text" id="previewEqSerial" readonly style="background: #f0f0f0;">
+        </div>
+
+        <div class="form-group">
+          <label>Customer Name (Bill To)</label>
+          <input type="text" id="previewCustomerName" readonly style="background: #f0f0f0;">
+        </div>
+        <div class="form-group">
+          <label>Customer Address</label>
+          <input type="text" id="previewCustomerAddress" readonly style="background: #f0f0f0;">
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>Service History Notes</label>
+          <textarea id="previewNotes" rows="5" readonly style="background: #f0f0f0;"></textarea>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>Materials & Custom Items Used</label>
+          <table class="inventory-table" style="margin-top: 10px; width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Description</th>
+                <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd;">Qty</th>
+              </tr>
+            </thead>
+            <tbody id="previewItemsBody">
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <div class="button-group">
+        <button id="generatePdfBtn" class="primary-btn">📄 Generate Job Card PDF</button>
+      </div>
+    </div>
+    
+    <p id="statusMessage"></p>
+  </div>
+
+  <script type="module" src="jobcard.js"></script>
+</body>
+
+</html>
