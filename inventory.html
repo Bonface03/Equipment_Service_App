@@ -6,67 +6,132 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Header -->
-  <div id="header">
-    <img src="new_logo.png" alt="App Logo" id="appLogo">
-    <div id="headerText">
-      <h1>Hospital</h1>
-      <p>Equipment Service App</p>
+
+  <nav class="navbar">
+    <div class="navbar-brand" onclick="window.location.href='dashboard.html'">
+      <img src="new_logo.png" alt="Logo" class="navbar-logo">
+      <div class="navbar-title">
+        <strong>Hospital</strong>
+        <span>Equipment Service App</span>
+      </div>
+    </div>
+    <div class="navbar-sep"></div>
+    <div class="navbar-links">
+      <a href="dashboard.html" class="nav-link">🏠 Dashboard</a>
+      <a href="analytics.html" class="nav-link">📊 Analytics</a>
+      <a href="inventory.html" class="nav-link active">📦 Inventory</a>
+      <a href="telehealth.html" class="nav-link">🩺 Live Support</a>
+      <a href="jobcard.html" class="nav-link">📋 Job Cards</a>
+    </div>
+  </nav>
+
+  <!-- ── KPI Row ────────────────────────────────────────────────── -->
+  <div class="kpi-row inv-kpi-row">
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiParts">—</div>
+        <div class="kpi-label">Total Parts</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiLowStock">—</div>
+        <div class="kpi-label">Low / Out of Stock</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-success">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiValue">—</div>
+        <div class="kpi-label">Total Stock Value</div>
+      </div>
     </div>
   </div>
 
-  <!-- Navigation -->
-  <div class="nav-bar">
-    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
-    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
-    <button onclick="window.location.href='inventory.html'" class="active">📦 Inventory</button>
-    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
-  </div>
-
-  <!-- Main Content -->
-  <div class="card large" id="adminOnlyInventorySection">
-    <h3>Add Spare Part</h3>
-    <form id="inventoryForm">
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Part Name</label>
-          <input type="text" id="partName" required />
-        </div>
-        <div class="form-group">
-          <label>Quantity in Stock</label>
-          <input type="number" id="partQuantity" required min="0" />
-        </div>
-        <div class="form-group">
-          <label>Minimum Restock Threshold</label>
-          <input type="number" id="partThreshold" required min="1" />
-        </div>
-        <div class="form-group">
-          <label>Cost Per Unit ($)</label>
-          <input type="number" id="partCost" required min="0" step="0.01" />
-        </div>
-      </div>
-      <button type="submit" style="margin-top: 1.5rem;">Add Part</button>
-    </form>
-  </div>
-
+  <!-- ── Inventory Card ─────────────────────────────────────────── -->
   <div class="card large">
-    <h3>Current Inventory</h3>
-    <table id="inventoryTable">
-      <thead>
-        <tr>
-          <th>Part Name</th>
-          <th>Quantity</th>
-          <th>Threshold</th>
-          <th>Cost/Unit</th>
-          <th class="admin-only">Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-  
-  <div id="toast"></div>
 
+    <div class="card-header-row">
+      <h3>📦 Spare Parts Inventory</h3>
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <span id="invCount" class="count-badge">Loading...</span>
+        <button id="toggleAddPartBtn" style="display:none; width:auto;">＋ Add Part</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Add Form (admin only) -->
+    <div id="addPartFormWrapper" style="display:none; margin-top:1.25rem;">
+      <form id="inventoryForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Part Name</label>
+            <input type="text" id="partName" placeholder="e.g. IV Cannula" required />
+          </div>
+          <div class="form-group">
+            <label>Quantity in Stock</label>
+            <input type="number" id="partQuantity" min="0" placeholder="0" required />
+          </div>
+          <div class="form-group">
+            <label>Min. Restock Threshold</label>
+            <input type="number" id="partThreshold" min="1" placeholder="5" required />
+          </div>
+          <div class="form-group">
+            <label>Cost Per Unit ($)</label>
+            <input type="number" id="partCost" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="add-form-inner" style="margin-top:1.25rem;">
+          <button type="submit" style="width:auto;">Add Part</button>
+          <button type="button" id="cancelAddPartBtn" class="secondary-btn" style="width:auto;">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Stock Status Legend -->
+    <div class="status-legend" style="margin-top:1rem;">
+      <span class="legend-item"><span class="status-badge status-overdue">Out of Stock</span> qty = 0</span>
+      <span class="legend-item"><span class="status-badge status-due-soon">Low Stock</span> qty ≤ threshold</span>
+      <span class="legend-item"><span class="status-badge status-ok">In Stock</span> above threshold</span>
+    </div>
+
+    <!-- Search -->
+    <div class="table-toolbar">
+      <div class="search-box">
+        <span class="search-icon-lbl">🔍</span>
+        <input type="text" id="invSearch" placeholder="Search parts by name..." />
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper" id="invTableWrapper">
+      <table id="inventoryTable">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>Part Name</th>
+            <th class="col-inv-qty">Stock Qty</th>
+            <th class="col-inv-thresh">Min. Threshold</th>
+            <th class="col-inv-cost">Cost / Unit</th>
+            <th class="col-inv-cost">Total Value</th>
+            <th class="col-eq-actions admin-only">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div id="invEmpty" class="empty-state" style="display:none;">
+      <div class="empty-icon">📦</div>
+      <p class="empty-title">No parts in inventory</p>
+      <p class="empty-sub">Add your first spare part to get started</p>
+    </div>
+
+  </div>
+
+  <div id="toast"></div>
   <script type="module" src="inventory.js"></script>
 </body>
 </html>

@@ -28,7 +28,8 @@
     "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
     "@electron-forge/plugin-fuses": "^7.11.1",
     "@electron/fuses": "^1.8.0",
-    "electron": "^38.1.2"
+    "electron": "^38.1.2",
+    "playwright-core": "^1.60.0"
   },
   "dependencies": {
     "@sendgrid/mail": "^8.1.6",

@@ -7,84 +7,127 @@
   <link rel="stylesheet" href="styles.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  </head>
+</head>
 
 <body>
 
-  <!-- Header with logo and text -->
-  <div id="header">
-    <img src="new_logo.png" alt="App Logo" id="appLogo">
-    <div id="headerText">
-      <h1>Hospital</h1>
-      <p>Equipment Service App</p>
-    </div>
-  </div>
-
-  <div class="nav-bar">
-    <button onclick="window.location.href='dashboard.html'" class="active">🏠 Dashboard</button>
-    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
-    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
-    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
-  </div>
-
-  <p id="hospitalIdDisplay">Loading hospital... <span id="loadingSpinner"></span></p>
-
-  <div class="card large">
-    <h3>Add Equipment</h3>
-    <form id="equipmentForm">
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="equipmentName">Equipment Name</label>
-          <input type="text" id="equipmentName" required />
-        </div>
-        <div class="form-group">
-          <label for="serialNumber">Serial Number</label>
-          <input type="text" id="serialNumber" required />
-        </div>
-        <div class="form-group">
-          <label for="lastServiceDate">Last Service Date</label>
-          <input type="date" id="lastServiceDate" required />
-        </div>
-        <div class="form-group">
-          <label for="nextServiceDate">Next Service Date</label>
-          <input type="date" id="nextServiceDate" required />
-        </div>
+  <nav class="navbar">
+    <div class="navbar-brand" onclick="window.location.href='dashboard.html'">
+      <img src="new_logo.png" alt="Logo" class="navbar-logo">
+      <div class="navbar-title">
+        <strong>Hospital</strong>
+        <span>Equipment Service App</span>
       </div>
-      <button type="submit" id="addEquipmentBtn" style="margin-top: 1.5rem;">Add Equipment</button>
-      <p class="feedback" id="formFeedback"></p>
-    </form>
+    </div>
+    <div class="navbar-sep"></div>
+    <div class="navbar-links">
+      <a href="dashboard.html" class="nav-link active">🏠 Dashboard</a>
+      <a href="analytics.html" class="nav-link">📊 Analytics</a>
+      <a href="inventory.html" class="nav-link">📦 Inventory</a>
+      <a href="telehealth.html" class="nav-link">🩺 Live Support</a>
+      <a href="jobcard.html" class="nav-link">📋 Job Cards</a>
+    </div>
+  </nav>
+
+  <!-- Add Equipment Card -->
+  <div class="card large" id="addEquipmentCard">
+    <div class="card-header-row">
+      <div>
+        <h3>⚙️ Equipment Management</h3>
+        <p id="hospitalIdDisplay" class="card-subtitle">
+          Loading hospital... <span id="loadingSpinner"></span>
+        </p>
+      </div>
+      <button id="toggleAddEquipmentBtn" style="display:none; width:auto;">＋ Add Equipment</button>
+    </div>
+
+    <!-- Collapsible form (admin only) -->
+    <div id="addEquipmentFormWrapper" style="display:none; margin-top:1.25rem;">
+      <form id="equipmentForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="equipmentName">Equipment Name</label>
+            <input type="text" id="equipmentName" placeholder="e.g. Ventilator X200" required />
+          </div>
+          <div class="form-group">
+            <label for="serialNumber">Serial Number</label>
+            <input type="text" id="serialNumber" placeholder="e.g. SN-00123" required />
+          </div>
+          <div class="form-group">
+            <label for="lastServiceDate">Last Service Date</label>
+            <input type="date" id="lastServiceDate" required />
+          </div>
+          <div class="form-group">
+            <label for="nextServiceDate">Next Service Date</label>
+            <input type="date" id="nextServiceDate" required />
+          </div>
+        </div>
+        <div class="add-form-inner" style="margin-top:1.25rem;">
+          <button type="submit" id="addEquipmentBtn" style="width:auto;">Add Equipment</button>
+          <button type="button" id="cancelEquipmentBtn" class="secondary-btn" style="width:auto;">Cancel</button>
+        </div>
+        <p class="feedback" id="formFeedback"></p>
+      </form>
+    </div>
   </div>
 
+  <!-- Equipment List Card -->
   <div class="card large">
-    <h3>Equipment List</h3>
-    <div class="search-toolbar">
-      <input type="text" id="searchInput" placeholder="Search equipment..." />
-      <button id="exportBtn" class="secondary-btn">Export to CSV</button>
+    <div class="card-header-row">
+      <h3>📋 Equipment List</h3>
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <span id="equipmentCount" class="count-badge">Loading...</span>
+        <button id="exportBtn" class="secondary-btn" style="width:auto; padding:0.45rem 1rem; font-size:0.875rem;">⬇ Export CSV</button>
+      </div>
     </div>
-    <table id="equipmentTable">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Serial Number</th>
-          <th>Last Service</th>
-          <th>Next Service</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+
+    <!-- Legend -->
+    <div class="status-legend">
+      <span class="legend-item"><span class="status-badge status-overdue">Overdue</span> Past service date</span>
+      <span class="legend-item"><span class="status-badge status-due-soon">Due Soon</span> Within 7 days</span>
+      <span class="legend-item"><span class="status-badge status-ok">OK</span> Up to date</span>
+    </div>
+
+    <div class="table-toolbar">
+      <div class="search-box">
+        <span class="search-icon-lbl">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or serial number..." />
+      </div>
+    </div>
+
+    <div class="table-wrapper" id="equipTableWrapper">
+      <table id="equipmentTable">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>Equipment Name</th>
+            <th class="col-serial">Serial Number</th>
+            <th class="col-date">Last Service</th>
+            <th class="col-date">Next Service</th>
+            <th class="col-eq-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="equipmentEmpty" class="empty-state" style="display:none;">
+      <div class="empty-icon">⚙️</div>
+      <p class="empty-title">No equipment added yet</p>
+      <p class="empty-sub">Use "＋ Add Equipment" above to get started</p>
+    </div>
   </div>
 
   <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
   <div id="toast"></div>
 
   <!-- QR Code Modal -->
-  <div id="qrModal" class="modal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5);">
-    <div class="modal-content" style="background-color:#fff; margin:10% auto; padding:20px; border:1px solid #888; width:300px; text-align:center; border-radius:8px;">
-      <span id="closeQrModal" style="color:#aaa; float:right; font-size:28px; font-weight:bold; cursor:pointer;">&times;</span>
-      <h3>QR Code Preview</h3>
-      <div id="qrPreviewArea" style="margin:20px 0; display:flex; justify-content:center;"></div>
-      <p id="qrPreviewText" style="margin-bottom:20px; font-weight:bold;"></p>
+  <div id="qrModal" style="display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);">
+    <div style="background:#fff; margin:8% auto; padding:2rem; width:340px; text-align:center; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.25); position:relative;">
+      <button id="closeQrModal" style="position:absolute; top:0.75rem; right:1rem; background:none; border:none; font-size:1.6rem; cursor:pointer; color:#aaa; width:auto; padding:0.2rem 0.5rem; box-shadow:none; line-height:1;">&times;</button>
+      <h3 style="margin-top:0; color:var(--primary);">🔲 QR Code</h3>
+      <div id="qrPreviewArea" style="margin:1.25rem 0; display:flex; justify-content:center;"></div>
+      <p id="qrPreviewText" style="margin:0 0 1.25rem; font-weight:600; color:var(--text-main); font-size:0.9rem;"></p>
       <button id="confirmPrintBtn">🖨️ Print Now</button>
     </div>
   </div>

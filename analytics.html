@@ -8,70 +8,155 @@
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
 </head>
 <body>
-  <div id="header">
-    <img src="new_logo.png" alt="App Logo" id="appLogo">
-    <div id="headerText">
-      <h1>Hospital</h1>
-      <p>Equipment Service App</p>
+
+  <nav class="navbar">
+    <div class="navbar-brand" onclick="window.location.href='dashboard.html'">
+      <img src="new_logo.png" alt="Logo" class="navbar-logo">
+      <div class="navbar-title">
+        <strong>Hospital</strong>
+        <span>Equipment Service App</span>
+      </div>
+    </div>
+    <div class="navbar-sep"></div>
+    <div class="navbar-links">
+      <a href="dashboard.html" class="nav-link">🏠 Dashboard</a>
+      <a href="analytics.html" class="nav-link active">📊 Analytics</a>
+      <a href="inventory.html" class="nav-link">📦 Inventory</a>
+      <a href="telehealth.html" class="nav-link">🩺 Live Support</a>
+      <a href="jobcard.html" class="nav-link">📋 Job Cards</a>
+    </div>
+  </nav>
+
+  <!-- ── KPI Summary Row ─────────────────────────────────────── -->
+  <div class="kpi-row">
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-label">Total Equipment</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiOverdue">—</div>
+        <div class="kpi-label">Overdue</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-warning">
+      <div class="kpi-icon">🕐</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiDueSoon">—</div>
+        <div class="kpi-label">Due Soon</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-success">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiHealthy">—</div>
+        <div class="kpi-label">Healthy</div>
+      </div>
     </div>
   </div>
 
-  <div class="nav-bar">
-    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
-    <button onclick="window.location.href='analytics.html'" class="active">📊 Analytics</button>
-    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
-    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
-  </div>
-
-  <div class="card large" style="display: flex; flex-direction: column; align-items: center;">
-    <h2>Equipment Maintenance Overview</h2>
-    <div style="width: 80%; max-width: 600px;">
-      <canvas id="maintenanceChart"></canvas>
+  <!-- ── Maintenance Overview ────────────────────────────────── -->
+  <div class="card large analytics-card">
+    <div class="card-header-row">
+      <h3>📊 Maintenance Overview</h3>
+      <span class="count-badge" id="overviewTotal">Loading...</span>
+    </div>
+    <div class="overview-layout">
+      <div class="chart-wrap">
+        <canvas id="maintenanceChart"></canvas>
+      </div>
+      <div class="overview-legend">
+        <div class="ov-legend-item">
+          <span class="ov-dot ov-dot-red"></span>
+          <div class="ov-legend-body">
+            <span class="ov-legend-val" id="statOverdue">—</span>
+            <span class="ov-legend-lbl">Overdue</span>
+          </div>
+        </div>
+        <div class="ov-legend-item">
+          <span class="ov-dot ov-dot-orange"></span>
+          <div class="ov-legend-body">
+            <span class="ov-legend-val" id="statDueSoon">—</span>
+            <span class="ov-legend-lbl">Due Soon (≤7 days)</span>
+          </div>
+        </div>
+        <div class="ov-legend-item">
+          <span class="ov-dot ov-dot-green"></span>
+          <div class="ov-legend-body">
+            <span class="ov-legend-val" id="statHealthy">—</span>
+            <span class="ov-legend-lbl">Healthy</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card large">
-    <h3>High-Risk Equipment (Needs Attention)</h3>
-    <table id="riskTable">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Serial Number</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+  <!-- ── High-Risk Equipment ─────────────────────────────────── -->
+  <div class="card large analytics-card">
+    <div class="card-header-row">
+      <h3>⚠️ High-Risk Equipment</h3>
+      <span class="count-badge" id="riskCount">0 items</span>
+    </div>
+
+    <div class="table-wrapper" id="riskTableWrapper" style="display:none;">
+      <table id="riskTable">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>Equipment Name</th>
+            <th class="col-serial">Serial Number</th>
+            <th style="width:190px">Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="riskEmpty" class="empty-state">
+      <div class="empty-icon">✅</div>
+      <p class="empty-title">All equipment is up to date</p>
+      <p class="empty-sub">No overdue or at-risk items found</p>
+    </div>
   </div>
 
-  <div class="card large" style="margin-top: 20px;">
-    <h2>🤖 AI Predictive Maintenance Insights</h2>
-    <p style="color: #666; font-size: 0.9em;">Model trained on service intervals, parts replaced, and maintenance costs.</p>
-    
-    <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around; align-items: flex-start; margin-top: 20px;">
-      
-      <!-- AI Risk Chart -->
-      <div style="flex: 1; min-width: 300px; max-width: 400px;">
+  <!-- ── AI Predictive Maintenance ──────────────────────────── -->
+  <div class="card large analytics-card">
+    <div class="card-header-row">
+      <div>
+        <h3>🤖 AI Predictive Maintenance</h3>
+        <p class="card-subtitle">Model trained on service intervals, parts replaced, and maintenance costs</p>
+      </div>
+    </div>
+
+    <div class="ai-layout">
+      <div class="ai-chart-panel">
         <canvas id="aiRiskChart"></canvas>
       </div>
-
-      <!-- AI Risk Table -->
-      <div style="flex: 2; min-width: 300px; overflow-x: auto;">
-        <table id="aiRiskTable">
-          <thead>
-            <tr>
-              <th>Equipment</th>
-              <th>Serial</th>
-              <th>Risk Score</th>
-              <th>Severity</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="4" style="text-align: center; color: #888;">Initializing AI Model...</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="ai-table-panel">
+        <div class="table-wrapper">
+          <table id="aiRiskTable">
+            <thead>
+              <tr>
+                <th>Equipment</th>
+                <th class="col-serial">Serial</th>
+                <th style="width:140px">Risk Score</th>
+                <th style="width:100px">Severity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" class="ai-loading-cell">
+                  <span class="ai-spinner"></span>
+                  <span>Initializing AI Model…</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

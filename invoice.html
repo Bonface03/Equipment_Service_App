@@ -11,21 +11,23 @@
 
 <body>
 
-  <!-- Header with logo and text -->
-  <div id="header">
-    <img src="new_logo.png" alt="App Logo" id="appLogo">
-    <div id="headerText">
-      <h1>Hospital</h1>
-      <p>Equipment Service App</p>
+  <nav class="navbar">
+    <div class="navbar-brand" onclick="window.location.href='dashboard.html'">
+      <img src="new_logo.png" alt="Logo" class="navbar-logo">
+      <div class="navbar-title">
+        <strong>Hospital</strong>
+        <span>Equipment Service App</span>
+      </div>
     </div>
-  </div>
-
-  <div class="nav-bar">
-    <button onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
-    <button onclick="window.location.href='analytics.html'">📊 Analytics</button>
-    <button onclick="window.location.href='inventory.html'">📦 Inventory</button>
-    <button onclick="window.location.href='telehealth.html'">🩺 Live Support</button>
-  </div>
+    <div class="navbar-sep"></div>
+    <div class="navbar-links">
+      <a href="dashboard.html" class="nav-link">🏠 Dashboard</a>
+      <a href="analytics.html" class="nav-link">📊 Analytics</a>
+      <a href="inventory.html" class="nav-link">📦 Inventory</a>
+      <a href="telehealth.html" class="nav-link">🩺 Live Support</a>
+      <a href="jobcard.html" class="nav-link">📋 Job Cards</a>
+    </div>
+  </nav>
 
   <h2 id="equipmentTitle">Loading invoice details...</h2>
 
